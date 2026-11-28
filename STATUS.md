@@ -31,6 +31,11 @@ Implementation, live Flagsmith Cloud + Gemini `gemini-3.8-flash` integration, 3-
    - Added `InvestigationVerdict` immediately below the results header (what went wrong, root cause, AI recommendation, prevented invariant failures, retained safe exposure, live Flagsmith eval count, and 1-click approval/witness actions) and `RolloutComparisonCard` (side-by-side Requested Rollout vs Verified Alternative with proportional bars and failure-ranked broken cohorts).
    - Upgraded sticky desktop sidebar rail (`sticky top-0 h-screen`), 4-step approval/rollback custody workflow in `ApprovalGatePanel`, and progressive disclosure (`CollapsibleSection`) collapsing secondary technical evidence (360-check witness table, planner audit trace, and settled telemetry log) by default.
    - Re-verified `npm run typecheck`, `npm run lint` (`--max-warnings=0`), `npm run build` (`Next.js 15.5.29`, `172 kB` First Load JS), and live `npm run test:e2e` (**3/3 passed in 3.3m**, `0` Axe critical/serious violations, `0` console/page errors, clean apply & rollback screenshots captured in `artifacts/screenshots/`).
+6. **Pre-Submission Audit & Reproducibility Verification (2026-11-29 00:17 IST)**:
+   - Curated 6 secret-free live screenshots into `docs/screenshots/`, polished `README.md` (plain-English problem framing, Mermaid architecture & benchmark charts, fairness disclosure), added MIT `LICENSE`, updated `.env.example`, and authored `SUBMISSION.md` and `DEMO_SCRIPT.md` (2:45 narration).
+   - Initialized clean conventional commit history on `main`; scanned `1,062,778` bytes of full `git log -p --all` (`0` secret hits).
+   - Verified genuine fresh `git clone` reproducibility: no `.env` present, `uv sync --locked --python 3.12` + `ruff check` + `pytest -q` (`26 passed`), `npm ci` + `tsc --noEmit` + `eslint --max-warnings=0` + `next build` (`5/5` pages, `172 kB` First Load JS) all exited `0`.
+   - Restored both disposable Flagsmith environments (`fw-sandbox` & `fw-target`) via `seed_demo.py --env both --verify-baseline`: exact parity (`4f9ebefa1158`), `216/216` live baseline checks passing (`72/72` × 3 scenarios) — ready for demo recording.
 
 ## Remaining Items for Builder Before Final Portal Submit
 - Review screenshots (`artifacts/screenshots/`) and record the ~2:40 demo video using `./scripts/dev.ps1 -EnableDemoWrites` following `docs/DEMO_AND_SUBMISSION.md`.
