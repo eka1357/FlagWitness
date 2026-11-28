@@ -1,0 +1,65 @@
+{
+  "scenario_id": "refund_settlement_guard",
+  "title": "Instant Refund v2 & Split-Shipment Settlement",
+  "domain": "Shipping & Refund Settlement (Held-Out)",
+  "held_out": true,
+  "synthetic": true,
+  "summary": "Held-out evaluation scenario testing instant_refund_v2 against multi-parcel split-shipment ledgers, ensuring refunds never exceed captured totals and split-parcel tracking stays intact.",
+  "target_feature": "instant_refund_v2",
+  "default_intent": "Enable instant_refund_v2 globally for all order refunds.",
+  "allowed_features": ["instant_refund_v2", "split_shipment_ledger", "carrier_label_auto"],
+  "allowed_segments": [
+    "split_shipment_orders",
+    "cod_payment_orders",
+    "express_shipping_orders",
+    "verified_merchants"
+  ],
+  "app_module": "refunds",
+  "source_excerpt_files": ["fixtures/refunds/app.py"],
+  "invariants": [
+    {
+      "invariant_id": "inv_refund_lte_captured",
+      "title": "Refund cannot exceed captured total",
+      "description": "Settled refund_cents must always be less than or equal to captured_total_cents.",
+      "code_ref": "fixtures/refunds/app.py:L29-L36"
+    },
+    {
+      "invariant_id": "inv_refund_non_negative",
+      "title": "Refund amount non-negative",
+      "description": "Computed refund_cents must always be >= 0.",
+      "code_ref": "fixtures/refunds/app.py:L25-L39"
+    },
+    {
+      "invariant_id": "inv_split_parcel_tracking",
+      "title": "Split-parcel ledger tracking preserved",
+      "description": "Orders with fulfillment_type='split_parcel' must retain ledger_mode='split_parcel'.",
+      "code_ref": "fixtures/refunds/app.py:L22-L23"
+    }
+  ],
+  "identities": [
+    {"identity_id": "syn-ref-01", "label": "Single Parcel Card Full Return", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "verified_merchants"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 8500, "shipping_fee_cents": 799, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-02", "label": "Single Parcel Express Full Return", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "express_shipping_orders"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "card", "shipping_speed": "express", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 14200, "shipping_fee_cents": 1500, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-03", "label": "Single Parcel COD Full Return", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "cod_payment_orders"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "cod", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 5400, "shipping_fee_cents": 600, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-04", "label": "Single Parcel COD Partial Return", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "cod_payment_orders"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "cod", "shipping_speed": "standard", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 9200, "shipping_fee_cents": 600, "parcel_count": 1, "refund_ratio_bps": 5000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-05", "label": "Single Parcel COD Express", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "cod_payment_orders", "express_shipping_orders"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "cod", "shipping_speed": "express", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 11500, "shipping_fee_cents": 1200, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-06", "label": "Single Parcel COD Verified", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "cod_payment_orders", "verified_merchants"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "cod", "shipping_speed": "standard", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 3800, "shipping_fee_cents": 500, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-07", "label": "Single Parcel COD Zero-Shipping", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "cod_payment_orders", "boundary"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "cod", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 7000, "shipping_fee_cents": 0, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-08", "label": "Single Parcel COD Small Order", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "cod_payment_orders"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "cod", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 1500, "shipping_fee_cents": 499, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-09", "label": "Single Parcel Card Partial 25%", "eligible_for_feature": true, "cohort_tags": ["single_parcel"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 20000, "shipping_fee_cents": 999, "parcel_count": 1, "refund_ratio_bps": 2500, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-10", "label": "Single Parcel Express Verified", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "express_shipping_orders", "verified_merchants"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "card", "shipping_speed": "express", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 32000, "shipping_fee_cents": 1999, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-11", "label": "Single Parcel Wallet Zero-Refund Boundary", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "boundary"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "wallet", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 5000, "shipping_fee_cents": 500, "parcel_count": 1, "refund_ratio_bps": 0, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-12", "label": "Single Parcel Wallet Full Return", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "verified_merchants"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "wallet", "shipping_speed": "standard", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 12900, "shipping_fee_cents": 899, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-13", "label": "Single Parcel Express Partial", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "express_shipping_orders"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "card", "shipping_speed": "express", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 18000, "shipping_fee_cents": 1499, "parcel_count": 1, "refund_ratio_bps": 5000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-14", "label": "Single Parcel Card One-Cent Boundary", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "boundary"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 1, "shipping_fee_cents": 0, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-15", "label": "Single Parcel High-Value Verified", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "verified_merchants"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 95000, "shipping_fee_cents": 2500, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-16", "label": "Single Parcel Express High-Value", "eligible_for_feature": true, "cohort_tags": ["single_parcel", "express_shipping_orders", "verified_merchants"], "traits": {"fulfillment_type": "single_parcel", "payment_method": "wallet", "shipping_speed": "express", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 64000, "shipping_fee_cents": 1800, "parcel_count": 1, "refund_ratio_bps": 10000, "fulfillment_type": "single_parcel"}},
+    {"identity_id": "syn-ref-17", "label": "Split 2-Parcel Card Full Return", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 16000, "shipping_fee_cents": 1200, "parcel_count": 2, "refund_ratio_bps": 10000, "fulfillment_type": "split_parcel"}},
+    {"identity_id": "syn-ref-18", "label": "Split 3-Parcel Express Full Return", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders", "express_shipping_orders"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "card", "shipping_speed": "express", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 27500, "shipping_fee_cents": 1999, "parcel_count": 3, "refund_ratio_bps": 10000, "fulfillment_type": "split_parcel"}},
+    {"identity_id": "syn-ref-19", "label": "Split 2-Parcel Verified Full Return", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders", "verified_merchants"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 41000, "shipping_fee_cents": 1500, "parcel_count": 2, "refund_ratio_bps": 10000, "fulfillment_type": "split_parcel"}},
+    {"identity_id": "syn-ref-20", "label": "Split 4-Parcel Express Verified", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders", "express_shipping_orders", "verified_merchants"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "wallet", "shipping_speed": "express", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 52000, "shipping_fee_cents": 2400, "parcel_count": 4, "refund_ratio_bps": 10000, "fulfillment_type": "split_parcel"}},
+    {"identity_id": "syn-ref-21", "label": "Split 3-Parcel Wallet Full Return", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "wallet", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 19800, "shipping_fee_cents": 999, "parcel_count": 3, "refund_ratio_bps": 10000, "fulfillment_type": "split_parcel"}},
+    {"identity_id": "syn-ref-22", "label": "Split 2-Parcel High Shipping Partial 80%", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders", "express_shipping_orders"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "card", "shipping_speed": "express", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 5000, "shipping_fee_cents": 2000, "parcel_count": 2, "refund_ratio_bps": 8000, "fulfillment_type": "split_parcel"}},
+    {"identity_id": "syn-ref-23", "label": "Split 2-Parcel Free Shipping Boundary", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders", "boundary"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "verified"}, "input_data": {"items_total_cents": 14000, "shipping_fee_cents": 0, "parcel_count": 2, "refund_ratio_bps": 10000, "fulfillment_type": "split_parcel"}},
+    {"identity_id": "syn-ref-24", "label": "Split 2-Parcel Partial 30% Boundary", "eligible_for_feature": true, "cohort_tags": ["split_shipment_orders", "boundary"], "traits": {"fulfillment_type": "split_parcel", "payment_method": "card", "shipping_speed": "standard", "merchant_tier": "standard"}, "input_data": {"items_total_cents": 15000, "shipping_fee_cents": 1000, "parcel_count": 2, "refund_ratio_bps": 3000, "fulfillment_type": "split_parcel"}}
+  ]
+}

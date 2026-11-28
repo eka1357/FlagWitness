@@ -1,0 +1,127 @@
+{
+  "schema_version": "flagwitness.seed.v1",
+  "segments": [
+    {
+      "name": "legacy_tax_region",
+      "description": "Synthetic customers under legacy VAT tax rules",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "tax_regime", "operator": "EQUAL", "value": "legacy_vat"}]}]}]
+    },
+    {
+      "name": "enterprise_accounts",
+      "description": "Synthetic enterprise tier accounts",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "plan_tier", "operator": "EQUAL", "value": "enterprise"}]}]}]
+    },
+    {
+      "name": "eu_strict_vat",
+      "description": "Synthetic EU region accounts",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "region", "operator": "EQUAL", "value": "eu"}]}]}]
+    },
+    {
+      "name": "beta_cohort",
+      "description": "Synthetic opt-in beta test customers",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "beta_opt_in", "operator": "EQUAL", "value": "true"}]}]}]
+    },
+    {
+      "name": "legacy_account_mode",
+      "description": "Synthetic accounts using legacy_org SSO compatibility mode",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "account_mode", "operator": "EQUAL", "value": "legacy_org"}]}]}]
+    },
+    {
+      "name": "free_tier_users",
+      "description": "Synthetic free-tier accounts",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "plan_tier", "operator": "EQUAL", "value": "free"}]}]}]
+    },
+    {
+      "name": "paid_pro_tiers",
+      "description": "Synthetic paid pro and enterprise accounts",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "plan_tier", "operator": "EQUAL", "value": "pro"}, {"property": "plan_tier", "operator": "EQUAL", "value": "enterprise"}]}]}]
+    },
+    {
+      "name": "internal_qa",
+      "description": "Synthetic internal QA staff accounts",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "role", "operator": "EQUAL", "value": "qa_staff"}]}]}]
+    },
+    {
+      "name": "split_shipment_orders",
+      "description": "Synthetic orders fulfilled via multi-parcel split shipments",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "fulfillment_type", "operator": "EQUAL", "value": "split_parcel"}]}]}]
+    },
+    {
+      "name": "cod_payment_orders",
+      "description": "Synthetic cash-on-delivery orders",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "payment_method", "operator": "EQUAL", "value": "cod"}]}]}]
+    },
+    {
+      "name": "express_shipping_orders",
+      "description": "Synthetic express shipping orders",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "shipping_speed", "operator": "EQUAL", "value": "express"}]}]}]
+    },
+    {
+      "name": "verified_merchants",
+      "description": "Synthetic verified merchant tier orders",
+      "rules": [{"type": "ALL", "rules": [{"type": "ANY", "conditions": [{"property": "merchant_tier", "operator": "EQUAL", "value": "verified"}]}]}]
+    }
+  ],
+  "features": [
+    {
+      "name": "new_checkout",
+      "description": "Next-generation checkout engine",
+      "default_enabled": false,
+      "segment_overrides": []
+    },
+    {
+      "name": "legacy_tax",
+      "description": "Legacy VAT tax adapter enabled for legacy_tax_region",
+      "default_enabled": false,
+      "segment_overrides": [
+        {"segment_name": "legacy_tax_region", "priority": 0, "enabled": true}
+      ]
+    },
+    {
+      "name": "promo_stacking",
+      "description": "Allow stacking promotional discount codes",
+      "default_enabled": true,
+      "segment_overrides": []
+    },
+    {
+      "name": "premium_workspace",
+      "description": "Premium workspace UI and export features",
+      "default_enabled": false,
+      "segment_overrides": []
+    },
+    {
+      "name": "legacy_account_compat",
+      "description": "Legacy organization SSO compatibility bridge",
+      "default_enabled": false,
+      "segment_overrides": [
+        {"segment_name": "legacy_account_mode", "priority": 0, "enabled": true}
+      ]
+    },
+    {
+      "name": "audit_export_v2",
+      "description": "JSONL audit log export format",
+      "default_enabled": true,
+      "segment_overrides": []
+    },
+    {
+      "name": "instant_refund_v2",
+      "description": "Automated instant refund settlement engine",
+      "default_enabled": false,
+      "segment_overrides": []
+    },
+    {
+      "name": "split_shipment_ledger",
+      "description": "Per-parcel ledger accounting for split shipments",
+      "default_enabled": false,
+      "segment_overrides": [
+        {"segment_name": "split_shipment_orders", "priority": 0, "enabled": true}
+      ]
+    },
+    {
+      "name": "carrier_label_auto",
+      "description": "Automatic carrier return label issuance",
+      "default_enabled": true,
+      "segment_overrides": []
+    }
+  ]
+}

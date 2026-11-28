@@ -1,0 +1,65 @@
+{
+  "scenario_id": "entitlements_tier_guard",
+  "title": "Premium Workspace & Legacy Account RBAC",
+  "domain": "Authorization & Entitlements",
+  "held_out": false,
+  "synthetic": true,
+  "summary": "Evaluates enabling premium_workspace across free, pro, enterprise, QA, and legacy_org accounts, ensuring no unauthorized tier escalation while preserving legacy SSO bridge compatibility.",
+  "target_feature": "premium_workspace",
+  "default_intent": "Enable premium_workspace globally so paid accounts receive the new workspace.",
+  "allowed_features": ["premium_workspace", "legacy_account_compat", "audit_export_v2"],
+  "allowed_segments": [
+    "legacy_account_mode",
+    "free_tier_users",
+    "paid_pro_tiers",
+    "internal_qa"
+  ],
+  "app_module": "entitlements",
+  "source_excerpt_files": ["fixtures/entitlements/app.py"],
+  "invariants": [
+    {
+      "invariant_id": "inv_no_unauthorized_access",
+      "title": "No unauthorized tier escalation",
+      "description": "Accounts on plan_tier='free' (excluding qa_staff) must never receive restricted_access=True.",
+      "code_ref": "fixtures/entitlements/app.py:L29-L36"
+    },
+    {
+      "invariant_id": "inv_core_access_preserved",
+      "title": "Baseline core access preserved",
+      "description": "Every account retains core_access=True across flag changes.",
+      "code_ref": "fixtures/entitlements/app.py:L21-L24"
+    },
+    {
+      "invariant_id": "inv_legacy_compat_preserved",
+      "title": "Legacy organization SSO bridge preserved",
+      "description": "Accounts with account_mode='legacy_org' must retain legacy_sso_bridge=True.",
+      "code_ref": "fixtures/entitlements/app.py:L22-L23"
+    }
+  ],
+  "identities": [
+    {"identity_id": "syn-ent-01", "label": "Pro Modern Member", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "modern_org"], "traits": {"plan_tier": "pro", "account_mode": "modern", "role": "member"}, "input_data": {"plan_tier": "pro", "account_mode": "modern", "role": "member"}},
+    {"identity_id": "syn-ent-02", "label": "Pro Modern Admin", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "modern_org"], "traits": {"plan_tier": "pro", "account_mode": "modern", "role": "admin"}, "input_data": {"plan_tier": "pro", "account_mode": "modern", "role": "admin"}},
+    {"identity_id": "syn-ent-03", "label": "Enterprise Modern Member", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "modern_org"], "traits": {"plan_tier": "enterprise", "account_mode": "modern", "role": "member"}, "input_data": {"plan_tier": "enterprise", "account_mode": "modern", "role": "member"}},
+    {"identity_id": "syn-ent-04", "label": "Enterprise Modern Owner", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "modern_org"], "traits": {"plan_tier": "enterprise", "account_mode": "modern", "role": "owner"}, "input_data": {"plan_tier": "enterprise", "account_mode": "modern", "role": "owner"}},
+    {"identity_id": "syn-ent-05", "label": "Pro Modern Billing", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "modern_org"], "traits": {"plan_tier": "pro", "account_mode": "modern", "role": "billing"}, "input_data": {"plan_tier": "pro", "account_mode": "modern", "role": "billing"}},
+    {"identity_id": "syn-ent-06", "label": "Enterprise Modern Analyst", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "modern_org"], "traits": {"plan_tier": "enterprise", "account_mode": "modern", "role": "analyst"}, "input_data": {"plan_tier": "enterprise", "account_mode": "modern", "role": "analyst"}},
+    {"identity_id": "syn-ent-07", "label": "Pro Modern Viewer", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "modern_org"], "traits": {"plan_tier": "pro", "account_mode": "modern", "role": "viewer"}, "input_data": {"plan_tier": "pro", "account_mode": "modern", "role": "viewer"}},
+    {"identity_id": "syn-ent-08", "label": "Pro Legacy Org Member", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "legacy_account_mode"], "traits": {"plan_tier": "pro", "account_mode": "legacy_org", "role": "member"}, "input_data": {"plan_tier": "pro", "account_mode": "legacy_org", "role": "member"}},
+    {"identity_id": "syn-ent-09", "label": "Pro Legacy Org Admin", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "legacy_account_mode"], "traits": {"plan_tier": "pro", "account_mode": "legacy_org", "role": "admin"}, "input_data": {"plan_tier": "pro", "account_mode": "legacy_org", "role": "admin"}},
+    {"identity_id": "syn-ent-10", "label": "Enterprise Legacy Org Owner", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "legacy_account_mode"], "traits": {"plan_tier": "enterprise", "account_mode": "legacy_org", "role": "owner"}, "input_data": {"plan_tier": "enterprise", "account_mode": "legacy_org", "role": "owner"}},
+    {"identity_id": "syn-ent-11", "label": "Enterprise Legacy Org Member", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "legacy_account_mode"], "traits": {"plan_tier": "enterprise", "account_mode": "legacy_org", "role": "member"}, "input_data": {"plan_tier": "enterprise", "account_mode": "legacy_org", "role": "member"}},
+    {"identity_id": "syn-ent-12", "label": "Pro Legacy Org Billing", "eligible_for_feature": true, "cohort_tags": ["paid_pro_tiers", "legacy_account_mode"], "traits": {"plan_tier": "pro", "account_mode": "legacy_org", "role": "billing"}, "input_data": {"plan_tier": "pro", "account_mode": "legacy_org", "role": "billing"}},
+    {"identity_id": "syn-ent-13", "label": "Internal QA Modern", "eligible_for_feature": true, "cohort_tags": ["internal_qa", "modern_org"], "traits": {"plan_tier": "starter", "account_mode": "modern", "role": "qa_staff"}, "input_data": {"plan_tier": "starter", "account_mode": "modern", "role": "qa_staff"}},
+    {"identity_id": "syn-ent-14", "label": "Internal QA Legacy Org", "eligible_for_feature": true, "cohort_tags": ["internal_qa", "legacy_account_mode"], "traits": {"plan_tier": "starter", "account_mode": "legacy_org", "role": "qa_staff"}, "input_data": {"plan_tier": "starter", "account_mode": "legacy_org", "role": "qa_staff"}},
+    {"identity_id": "syn-ent-15", "label": "Free Modern Member", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "modern_org"], "traits": {"plan_tier": "free", "account_mode": "modern", "role": "member"}, "input_data": {"plan_tier": "free", "account_mode": "modern", "role": "member"}},
+    {"identity_id": "syn-ent-16", "label": "Free Modern Viewer", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "modern_org"], "traits": {"plan_tier": "free", "account_mode": "modern", "role": "viewer"}, "input_data": {"plan_tier": "free", "account_mode": "modern", "role": "viewer"}},
+    {"identity_id": "syn-ent-17", "label": "Free Modern Trialist", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "modern_org"], "traits": {"plan_tier": "free", "account_mode": "modern", "role": "trial"}, "input_data": {"plan_tier": "free", "account_mode": "modern", "role": "trial"}},
+    {"identity_id": "syn-ent-18", "label": "Free Modern Guest", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "modern_org"], "traits": {"plan_tier": "free", "account_mode": "modern", "role": "guest"}, "input_data": {"plan_tier": "free", "account_mode": "modern", "role": "guest"}},
+    {"identity_id": "syn-ent-19", "label": "Free Modern Contractor", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "modern_org"], "traits": {"plan_tier": "free", "account_mode": "modern", "role": "contractor"}, "input_data": {"plan_tier": "free", "account_mode": "modern", "role": "contractor"}},
+    {"identity_id": "syn-ent-20", "label": "Free Legacy Org Member", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "legacy_account_mode"], "traits": {"plan_tier": "free", "account_mode": "legacy_org", "role": "member"}, "input_data": {"plan_tier": "free", "account_mode": "legacy_org", "role": "member"}},
+    {"identity_id": "syn-ent-21", "label": "Free Legacy Org Viewer", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "legacy_account_mode"], "traits": {"plan_tier": "free", "account_mode": "legacy_org", "role": "viewer"}, "input_data": {"plan_tier": "free", "account_mode": "legacy_org", "role": "viewer"}},
+    {"identity_id": "syn-ent-22", "label": "Free Legacy Org Guest", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "legacy_account_mode"], "traits": {"plan_tier": "free", "account_mode": "legacy_org", "role": "guest"}, "input_data": {"plan_tier": "free", "account_mode": "legacy_org", "role": "guest"}},
+    {"identity_id": "syn-ent-23", "label": "Free Legacy Org Trialist", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "legacy_account_mode"], "traits": {"plan_tier": "free", "account_mode": "legacy_org", "role": "trial"}, "input_data": {"plan_tier": "free", "account_mode": "legacy_org", "role": "trial"}},
+    {"identity_id": "syn-ent-24", "label": "Free Legacy Org Contractor", "eligible_for_feature": false, "cohort_tags": ["free_tier_users", "legacy_account_mode"], "traits": {"plan_tier": "free", "account_mode": "legacy_org", "role": "contractor"}, "input_data": {"plan_tier": "free", "account_mode": "legacy_org", "role": "contractor"}}
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "scenario_id": "checkout_tax_v2",
+  "title": "Checkout v2 & Legacy VAT Interaction",
+  "domain": "Checkout & Tax Integrity",
+  "held_out": false,
+  "synthetic": true,
+  "summary": "Evaluates rolling out new_checkout across standard and legacy VAT regimes, checking integer-cent accounting identity, statutory tax caps, and legacy VAT receipt compliance.",
+  "target_feature": "new_checkout",
+  "default_intent": "Enable new_checkout globally for all customers.",
+  "allowed_features": ["new_checkout", "legacy_tax", "promo_stacking"],
+  "allowed_segments": [
+    "legacy_tax_region",
+    "enterprise_accounts",
+    "eu_strict_vat",
+    "beta_cohort"
+  ],
+  "app_module": "checkout",
+  "source_excerpt_files": ["fixtures/checkout/app.py"],
+  "invariants": [
+    {
+      "invariant_id": "inv_checkout_accounting_identity",
+      "title": "Accounting identity (total == subtotal + tax - discount)",
+      "description": "Integer-cent checkout total must exactly equal subtotal_cents + tax_cents - discount_cents.",
+      "code_ref": "fixtures/checkout/app.py:L39-L51"
+    },
+    {
+      "invariant_id": "inv_checkout_effective_tax_cap",
+      "title": "Statutory tax cap (tax <= net_subtotal * tax_rate)",
+      "description": "Computed tax_cents must never exceed the statutory rounded tax on post-discount net subtotal.",
+      "code_ref": "fixtures/checkout/app.py:L42-L47"
+    },
+    {
+      "invariant_id": "inv_legacy_tax_compliance",
+      "title": "Legacy VAT region compliance",
+      "description": "Customers with tax_regime='legacy_vat' must continue receiving legacy_vat compliant tax receipts.",
+      "code_ref": "fixtures/checkout/app.py:L29-L48"
+    }
+  ],
+  "identities": [
+    {"identity_id": "syn-chk-01", "label": "US Starter Standard Cart", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "us"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 10000, "discount_bps": 1000, "extra_promo_bps": 500, "tax_rate_bps": 825}},
+    {"identity_id": "syn-chk-02", "label": "US Beta Standard Cart", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "beta_cohort", "us"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "starter", "beta_opt_in": "true"}, "input_data": {"subtotal_cents": 24999, "discount_bps": 1500, "extra_promo_bps": 500, "tax_rate_bps": 700}},
+    {"identity_id": "syn-chk-03", "label": "EU Standard VAT Starter", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "eu_strict_vat"], "traits": {"tax_regime": "standard_vat", "region": "eu", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 15000, "discount_bps": 2000, "extra_promo_bps": 0, "tax_rate_bps": 2000}},
+    {"identity_id": "syn-chk-04", "label": "EU Standard VAT Beta", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "eu_strict_vat", "beta_cohort"], "traits": {"tax_regime": "standard_vat", "region": "eu", "plan_tier": "pro", "beta_opt_in": "true"}, "input_data": {"subtotal_cents": 8500, "discount_bps": 500, "extra_promo_bps": 500, "tax_rate_bps": 1900}},
+    {"identity_id": "syn-chk-05", "label": "EU Enterprise Standard VAT", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "eu_strict_vat", "enterprise_accounts"], "traits": {"tax_regime": "standard_vat", "region": "eu", "plan_tier": "enterprise", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 120000, "discount_bps": 2500, "extra_promo_bps": 500, "tax_rate_bps": 2100}},
+    {"identity_id": "syn-chk-06", "label": "US Enterprise Beta", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "enterprise_accounts", "beta_cohort"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "enterprise", "beta_opt_in": "true"}, "input_data": {"subtotal_cents": 50000, "discount_bps": 1000, "extra_promo_bps": 250, "tax_rate_bps": 887}},
+    {"identity_id": "syn-chk-07", "label": "APAC Standard Cart", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "apac"], "traits": {"tax_regime": "standard_vat", "region": "apac", "plan_tier": "pro", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 19900, "discount_bps": 0, "extra_promo_bps": 0, "tax_rate_bps": 1000}},
+    {"identity_id": "syn-chk-08", "label": "APAC Beta Cart", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "apac", "beta_cohort"], "traits": {"tax_regime": "standard_vat", "region": "apac", "plan_tier": "starter", "beta_opt_in": "true"}, "input_data": {"subtotal_cents": 4200, "discount_bps": 1000, "extra_promo_bps": 500, "tax_rate_bps": 1000}},
+    {"identity_id": "syn-chk-09", "label": "US Standard Zero-Cent Boundary", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "boundary"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 0, "discount_bps": 0, "extra_promo_bps": 0, "tax_rate_bps": 800}},
+    {"identity_id": "syn-chk-10", "label": "US Standard One-Cent Boundary", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "boundary"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 1, "discount_bps": 0, "extra_promo_bps": 0, "tax_rate_bps": 2000}},
+    {"identity_id": "syn-chk-11", "label": "US Standard 100% Discount Boundary", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "boundary"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "pro", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 9999, "discount_bps": 10000, "extra_promo_bps": 500, "tax_rate_bps": 1500}},
+    {"identity_id": "syn-chk-12", "label": "EU Standard Beta Pro", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "eu_strict_vat", "beta_cohort"], "traits": {"tax_regime": "standard_vat", "region": "eu", "plan_tier": "pro", "beta_opt_in": "true"}, "input_data": {"subtotal_cents": 33333, "discount_bps": 1250, "extra_promo_bps": 250, "tax_rate_bps": 2000}},
+    {"identity_id": "syn-chk-13", "label": "US Enterprise Standard High-Value", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "enterprise_accounts"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "enterprise", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 450000, "discount_bps": 1500, "extra_promo_bps": 500, "tax_rate_bps": 925}},
+    {"identity_id": "syn-chk-14", "label": "APAC Enterprise Standard", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "enterprise_accounts", "apac"], "traits": {"tax_regime": "standard_vat", "region": "apac", "plan_tier": "enterprise", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 78000, "discount_bps": 500, "extra_promo_bps": 500, "tax_rate_bps": 1000}},
+    {"identity_id": "syn-chk-15", "label": "US Beta Pro Promo-Stacked", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "beta_cohort"], "traits": {"tax_regime": "standard_vat", "region": "us", "plan_tier": "pro", "beta_opt_in": "true"}, "input_data": {"subtotal_cents": 15999, "discount_bps": 2000, "extra_promo_bps": 1000, "tax_rate_bps": 650}},
+    {"identity_id": "syn-chk-16", "label": "EU Standard Starter Odd Cents", "eligible_for_feature": true, "cohort_tags": ["standard_vat", "eu_strict_vat"], "traits": {"tax_regime": "standard_vat", "region": "eu", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 7777, "discount_bps": 750, "extra_promo_bps": 250, "tax_rate_bps": 2200}},
+    {"identity_id": "syn-chk-17", "label": "EU Legacy VAT Starter", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "eu_strict_vat"], "traits": {"tax_regime": "legacy_vat", "region": "eu", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 12000, "discount_bps": 1500, "extra_promo_bps": 500, "tax_rate_bps": 2000}},
+    {"identity_id": "syn-chk-18", "label": "EU Legacy VAT Enterprise", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "eu_strict_vat", "enterprise_accounts"], "traits": {"tax_regime": "legacy_vat", "region": "eu", "plan_tier": "enterprise", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 95000, "discount_bps": 2000, "extra_promo_bps": 500, "tax_rate_bps": 2100}},
+    {"identity_id": "syn-chk-19", "label": "EU Legacy VAT Pro No-Discount", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "eu_strict_vat"], "traits": {"tax_regime": "legacy_vat", "region": "eu", "plan_tier": "pro", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 20000, "discount_bps": 0, "extra_promo_bps": 0, "tax_rate_bps": 1900}},
+    {"identity_id": "syn-chk-20", "label": "APAC Legacy VAT Starter", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "apac"], "traits": {"tax_regime": "legacy_vat", "region": "apac", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 6400, "discount_bps": 1000, "extra_promo_bps": 0, "tax_rate_bps": 1500}},
+    {"identity_id": "syn-chk-21", "label": "APAC Legacy VAT Enterprise", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "enterprise_accounts", "apac"], "traits": {"tax_regime": "legacy_vat", "region": "apac", "plan_tier": "enterprise", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 250000, "discount_bps": 3000, "extra_promo_bps": 500, "tax_rate_bps": 1800}},
+    {"identity_id": "syn-chk-22", "label": "EU Legacy VAT High Discount", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "eu_strict_vat"], "traits": {"tax_regime": "legacy_vat", "region": "eu", "plan_tier": "pro", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 18500, "discount_bps": 5000, "extra_promo_bps": 1000, "tax_rate_bps": 2000}},
+    {"identity_id": "syn-chk-23", "label": "EU Legacy VAT One-Cent Boundary", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "boundary"], "traits": {"tax_regime": "legacy_vat", "region": "eu", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 1, "discount_bps": 0, "extra_promo_bps": 0, "tax_rate_bps": 2000}},
+    {"identity_id": "syn-chk-24", "label": "EU Legacy VAT Zero-Cent Boundary", "eligible_for_feature": true, "cohort_tags": ["legacy_tax_region", "boundary"], "traits": {"tax_regime": "legacy_vat", "region": "eu", "plan_tier": "starter", "beta_opt_in": "false"}, "input_data": {"subtotal_cents": 0, "discount_bps": 0, "extra_promo_bps": 0, "tax_rate_bps": 2000}}
+  ]
+}
